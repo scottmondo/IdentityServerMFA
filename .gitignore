@@ -26,3 +26,4 @@ mise.toml
 localhost.pfx
 localhost.crt
 localhost.key
+./vscode
