@@ -1,0 +1,35 @@
+services:
+
+  identityserver:
+    build:
+      context: .
+      dockerfile: ./StsServerIdentity/Dockerfile
+    entrypoint: /bin/sh -c "update-ca-certificates && dotnet IdentityProvider.dll \"/seed\""
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=https://+:44352
+      - ASPNETCORE_Kestrel__Certificates__Default__Password=password
+      - ASPNETCORE_Kestrel__Certificates__Default__Path=/https/localhost.pfx
+    ports:
+      - "44352:44352"
+    volumes:
+      - ./localhost.pfx:/https/localhost.pfx:ro
+      - ./localhost.crt:/usr/local/share/ca-certificates/localhost.crt:ro
+  webapplication:
+    build:
+      context: .
+      dockerfile: ./AspNetCoreRequireMfaOidc/Dockerfile
+    depends_on:
+      identityserver:
+        condition: service_started
+    entrypoint: /bin/sh -c "update-ca-certificates && dotnet AspNetCoreRequireMfaOidc.dll"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=https://+:44389
+      - ASPNETCORE_Kestrel__Certificates__Default__Password=password
+      - ASPNETCORE_Kestrel__Certificates__Default__Path=/https/localhost.pfx
+    ports:
+      - "44389:44389"
+    volumes:
+      - ./localhost.pfx:/https/localhost.pfx:ro
+      - ./localhost.crt:/usr/local/share/ca-certificates/localhost.crt:ro
